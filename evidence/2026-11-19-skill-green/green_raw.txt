@@ -1,0 +1,17 @@
+STRING needle      = b'invalid builtin Skill capabilities'
+STRING file offset = 0x126264d
+STRING VA          = 0x126264d  (len=34)
+STRING raw context = b'e the deadline\x00$invalid builtin Skill capabilities: \xc0\x001failed to deserialize CKG d'
+STRING terminator  = next byte after needle: b':'
+
+.text addr=0x3e59000 off=0x3e58000 size=0x9cb03bc
+
+=== METHOD A: byte-prescreen candidates (REX.W 7B + plain 6B) ===
+count=0
+
+.eh_frame_hdr: ver=1 eh_ptr_enc=0x1b fde_cnt_enc=0x3 lsearch_enc=0x3b fde_count=301818
+
+=== METHOD B: local linear disasm from FDE starts ===
+
+=== RESULT ===
+REAL lea sites count=0

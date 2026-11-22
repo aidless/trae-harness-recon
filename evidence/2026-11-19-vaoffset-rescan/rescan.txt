@@ -1,0 +1,25 @@
+binary=/usr/share/trae-cn/resources/app/modules/ai-agent/libharness.so  .text=0x9cb03bcB  indexed_targets=233828
+  [sandbox trace scope is unavailable] va=0x16bd71e term=b'p'
+      VA+0(0x16bd71e)=4:0x7c6df06,0x7c6df07,0x7c6e5fb,0x7c6e5fc
+      VA-1(0x16bd71d)=0
+      VA-2(0x16bd71c)=0
+  [invalid builtin Skill capabilities] va=0x126264d term=b':'
+      VA+0(0x126264d)=0
+      VA-1(0x126264c)=2:0xaca6bc1,0xaca6bc2
+      VA-2(0x126264b)=0
+  [icube.common.commands.health] va=0x2581ebf term=b'i'
+      VA+0(0x2581ebf)=0
+      VA-1(0x2581ebe)=0
+      VA-2(0x2581ebd)=0
+  [SuperCompletionQueryRequest] va=0x13824ec term=b'i'
+      VA+0(0x13824ec)=0
+      VA-1(0x13824eb)=0
+      VA-2(0x13824ea)=0
+  [BP_GetInterface] va=0x1302950 term=b'B'
+      VA+0(0x1302950)=2:0x52139bb,0x52139bc
+      VA-1(0x130294f)=0
+      VA-2(0x130294e)=0
+  [no common builtin Skill protocol] va=0x12ba3e6 term=b' '
+      VA+0(0x12ba3e6)=0
+      VA-1(0x12ba3e5)=0
+      VA-2(0x12ba3e4)=0

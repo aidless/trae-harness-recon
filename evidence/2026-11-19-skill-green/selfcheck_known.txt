@@ -1,0 +1,25 @@
+STRING needle      = b'sandbox trace scope is unavailable'
+STRING file offset = 0x16bd71e
+STRING VA          = 0x16bd71e  (len=34)
+STRING raw context = b'vironment.rs:332sandbox trace scope is unavailablepending_overflow_or_expiredsandb'
+STRING terminator  = next byte after needle: b'p'
+
+.text addr=0x3e59000 off=0x3e58000 size=0x9cb03bc
+
+=== METHOD A: byte-prescreen candidates (REX.W 7B + plain 6B) ===
+count=4
+  cand 0x7c6df06 size=7 rex=72
+  cand 0x7c6df07 size=6 rex=None
+  cand 0x7c6e5fb size=7 rex=72
+  cand 0x7c6e5fc size=6 rex=None
+
+.eh_frame_hdr: ver=1 eh_ptr_enc=0x1b fde_cnt_enc=0x3 lsearch_enc=0x3b fde_count=301818
+
+=== METHOD B: local linear disasm from FDE starts ===
+  cand 0x7c6df06 (size=7): FDE start=0x7c6deb4 fde_ptr=0x303304c -> REAL
+      disasm hit: 0x7c6df06 size=7 lea rcx, [rip - 0x65b07ef]
+Traceback (most recent call last):
+  File "<HOME>/rea-work-20261108/evidence/2026-11-19-skill-green/green_xref.py", line 173, in <module>
+    real.append((exact[0], exact[1], fstart))
+                           ~~~~~^^^
+IndexError: list index out of range

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trae-CN / harness 逆向终版报告</title>
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2230;--line:#30363d;--fg:#e6edf3;--dim:#8b949e;--acc:#58a6ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--purple:#bc8cff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--acc);text-decoration:none}
+  .wrap{display:flex;max-width:1500px;margin:0 auto}
+  nav{width:250px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);padding:24px 16px;background:var(--panel)}
+  nav h3{font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px}
+  nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--fg);font-size:14px}
+  nav a:hover{background:var(--panel2);color:var(--acc)}
+  main{flex:1;min-width:0;padding:32px 44px 80px}
+  header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px}
+  h1{font-size:30px;margin:0 0 8px}
+  .sub{color:var(--dim);font-size:14px}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);background:var(--panel2)}
+  .badge.g{color:var(--ok);border-color:#2ea04355}
+  .badge.y{color:var(--warn);border-color:#9e6a0355}
+  .badge.r{color:var(--bad);border-color:#da363355}
+  .badge.p{color:var(--purple);border-color:#8957e555}
+  section{margin:0 0 40px;scroll-margin-top:20px}
+  h2{font-size:22px;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h2 .n{color:var(--acc);font-variant-numeric:tabular-nums;margin-right:10px}
+  h3{font-size:16px;margin:20px 0 8px;color:var(--fg)}
+  table{border-collapse:collapse;width:100%;margin:12px 0;background:var(--panel);border-radius:8px;overflow:hidden;font-size:14px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);color:var(--dim);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  code{font-family:"SF Mono",Consolas,"Liberation Mono",monospace;background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:13px;color:#a5d6ff}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;font-size:13px}
+  pre code{background:none;padding:0;color:#c9d1d9}
+  .proto{color:var(--purple)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:10px 0}
+  summary{cursor:pointer;padding:10px 14px;color:var(--acc);font-weight:600;user-select:none}
+  summary:hover{background:var(--panel2)}
+  details[open] summary{border-bottom:1px solid var(--line)}
+  details .body{padding:12px 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card .k{font-size:26px;font-weight:700;color:var(--acc)}
+  .card .l{color:var(--dim);font-size:13px;margin-top:4px}
+  .callout{border-left:3px solid var(--acc);background:var(--panel);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+  .callout.warn{border-color:var(--warn)}
+  .callout.ok{border-color:var(--ok)}
+  .callout.bad{border-color:var(--bad)}
+  .flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0;font-size:13px}
+  .flow .box{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;text-align:center}
+  .flow .arw{color:var(--acc);font-size:18px}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;margin-left:6px}
+  .tag.ok{background:#2ea04333;color:var(--ok)}
+  .tag.no{background:#da363333;color:var(--bad)}
+  .tag.bound{background:#9e6a0333;color:var(--warn)}
+  ul{padding-left:22px}
+  li{margin:5px 0}
+  .foot{color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:18px;margin-top:40px}
+  @media(max-width:900px){nav{display:none}main{padding:24px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <h3>目录</h3>
+  <a href="#s1">1 · 二进制与体量</a>
+  <a href="#s2">2 · IPC 协议链</a>
+  <a href="#s3">3 · 三张 protobuf</a>
+  <a href="#s4">4 · BootConfig 全字段</a>
+  <a href="#s5">5 · 工具调用链</a>
+  <a href="#s6">6 · 四端口服务面</a>
+  <a href="#s7">7 · sandbox 执行</a>
+  <a href="#s8">8 · 双表与宿主替身</a>
+  <a href="#s9">9 · 四档总账</a>
+  <a href="#s10">10 · 复现索引</a>
+  <a href="#s11">11 · 方法论</a>
+  <a href="#s12">12 · 翻盘条件</a>
+</nav>
+<main>
+<header>
+  <h1>Trae-CN / harness 逆向终版报告</h1>
+  <div class="sub">30 轮实测 · 2026-11-18 → 2026-11-19 · 从「能起」到协议面全闭合</div>
+  <div class="badges">
+    <span class="badge g">协议层 16 项闭合</span>
+    <span class="badge y">缺底物 6</span>
+    <span class="badge y">环境边界 3</span>
+    <span class="badge r">缺凭据 1</span>
+    <span class="badge p">零远端推送</span>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="card"><div class="k">30</div><div class="l">实测轮次</div></div>
+  <div class="card"><div class="k">3,900</div><div class="l">surface 报告行数</div></div>
+  <div class="card"><div class="k">5,194</div><div class="l">证据文件数</div></div>
+  <div class="card"><div class="k">0</div><div class="l">「还没查但能查」项</div></div>
+</div>
+
+<section id="s1">
+<h2><span class="n">01</span>二进制与体量</h2>
+<table>
+<tr><th>文件</th><th>大小</th><th>符号状态</th><th>关键事实</th></tr>
+<tr><td><code>libharness.so</code></td><td>236 MB</td><td>release + 完整 Rust <code>file!()</code> 路径</td><td><code>.text=[0x3e59000,0xdb093bc)</code>；FDE 起点 301,818；schema 用 <code>strings</code> 2 分钟拿到</td></tr>
+<tr><td><code>agent-tool-host</code></td><td>98,546,296 B</td><td>stripped</td><td>FDE 92,899；4 端口服务；glibc 最高 2.28</td></tr>
+<tr><td><code>trae-sandbox</code></td><td>24,463,640 B</td><td>with debug_info</td><td>symFUNC 6,460；bwrap 命名空间沙箱</td></tr>
+<tr><td><code>bwrap</code>（trae 自带）</td><td>179,400 B</td><td>—</td><td><b>0.11.0 / GLIBC_2.28</b>（非旧记 0.9.0/2.38），ecs-hz 可跑</td></tr>
+<tr><td><code>libai_agent.so</code></td><td>262 MB</td><td>—</td><td><code>BB_IPC_*</code> 表提供方（原生主进程）</td></tr>
+</table>
+<div class="callout ok"><b>关键转折：</b>release 构建保留了完整调试路径，<code>.rodata</code> 里的 Rust <code>file!()</code> 常量让 2 分钟 <code>strings</code> 就拿到全树——省掉了 Ghidra（原本需 16 GB RAM + 2–6 h）。</div>
+</section>
+
+<section id="s2">
+<h2><span class="n">02</span>IPC 协议链（进程内，不监听 TCP）</h2>
+<div class="flow">
+  <div class="box">Electron 宿主<br>BP_GetInterface 填表</div><span class="arw">→</span>
+  <div class="box">towel / Aha<br>进程内 IPC + ZMQ</div><span class="arw">→</span>
+  <div class="box">JSON-RPC<br>boot / dynamic config</div><span class="arw">→</span>
+  <div class="box">gRPC over HTTP/2<br>CommandService</div>
+</div>
+<ul>
+<li>harness <b>不监听 8080</b>；<code>listen_addr</code> 只是配置意图。<code>ss -ltn</code> 不是「起没起」的判据。</li>
+<li>JSON-RPC 只有两个方法：<code>BootService.getBootConfig</code>、<code>DynamicConfigService.getConfigWhenPullDone</code>。</li>
+<li>其余是 gRPC：<code>/command.CommandService/{Execute,SubscribeExecutionEvents}</code>。Execute 一元；Subscribe 是服务端流，<b>开空流即可</b>。</li>
+</ul>
+<div class="callout warn"><b>假阳陷阱：</b><code>send_ret=0</code> 不是成功判据——自建宿主里 CLIENT 表 [0]/[1]/[3] 三槽都返回 0，其中两个是未初始化的洞。只有 [0] 是真发送槽（A/B 四次复现）。</div>
+</section>
+
+<section id="s3">
+<h2><span class="n">03</span>三张关键 protobuf 结构</h2>
+<pre><code><span class="proto">CommandRequest:</span>   1=command_id  2=args  3=binary  4=session_id(owner!)  [5/6/7 不存在]
+<span class="proto">CommandResponse:</span>  1=result  2=binary  3=code(varint)  4=error_message  5=mime_type  6=binary_size(varint)
+<span class="proto">SandboxTraceEvent:</span>1=session_id  2=request_id  3=execution_id  4=sandbox_impl_type  5=event_name  6=categories(map&lt;string,string&gt;)  7=metrics(map&lt;string,double&gt;)</code></pre>
+<div class="callout"><b>定位手法：</b>给字段喂错误 wire type，prost 把字段名写进报错——<code>CommandRequest.session_id: invalid wire type: Varint (expected LengthDelimited)</code>。不用猜字段号。</div>
+<ul>
+<li><code>categories</code>/<code>metrics</code> 必须是 <b>map entry</b>（field + wire type 2，子消息 <code>{1:key, 2:value}</code>）；喂裸 fixed64 → <code>invalid tag value: 0</code> → 解码失败 → harness 发 RST_STREAM。<code>recvFail == RST</code> 逐例相等。</li>
+<li>反直觉：<code>slardar.aid</code> 要 u32 数字，<code>agent.appId</code> 要字符串；<code>ws</code> 必须单元素数组。</li>
+</ul>
+</section>
+
+<section id="s4">
+<h2><span class="n">04</span>BootConfig 全字段（21 顶层 + 嵌套）</h2>
+<ul>
+<li>顶层 21 键已全填、<code>ERR:None</code>；<code>BootUserInfo</code> 7 = account/token/refreshToken/expiredAt/refreshExpiredAt/userId/tokenReleaseAt；<code>BootUserAccount</code> 4 = saasBootConfig/scope/tenantId/tenant_id；<code>BootSaasConfig</code> 1 = apiHost。</li>
+<li>serde FIELDS 数组在 <code>.data.rel.ro</code>，<b>16 字节步长</b>（<code>[+0]=ptr</code> RELATIVE addend、<code>[+8]=len</code>）；字段名在 <code>.rodata</code> 连续拼接<b>无 NUL</b>，必须按 len 切片。</li>
+</ul>
+<details><summary>展开：schema 恢复的两个方法论翻车</summary><div class="body">
+<ul>
+<li><b>顺序校验让二分失效：</b>serde 报第一个错，二分收敛到的是「报错顺序边界」不是病灶（反复指向 <code>cloudUrl</code>，改成 0 又变 expected a string）。正确做法 = 保持前缀不变、从前往后逐字段改。</li>
+<li><b>同名重复 ≠ 往下钻：</b>把「顶层也缺 domain」误读成「上一层里还缺」，下钻出 12 层空壳。判别力 = 换输入形态看报错是否推进。</li>
+</ul>
+</div></details>
+</section>
+
+<section id="s5">
+<h2><span class="n">05</span>工具调用链（host 目标真执行）</h2>
+<pre><code>icube.common.commands.health
+icube.common.commands.tooling.{listFolder,readFile,readBinaryFile,fileSearch,contextfsGrep,
+  commandExecution.{getSandboxAvailability,getEnvironment,start,poll,stop,writeStdin,listOwned}}</code></pre>
+<ul>
+<li>owner = <code>session_id</code>（field4），<b>字符串前缀 + 进程内 registry</b> 隔离，跨 owner poll/stop → <code>TOOL_EXECUTION_FAILED</code>。</li>
+<li><code>start</code> required 链：requestId → command(type shell/argv) → target(type host/sandbox) → waitTimeoutMs → outputLimitBytes；<code>poll</code> 四字段全必填。</li>
+<li>真执行证据：shell <code>echo TOOLCALL_OK; id -u; pwd</code> → <code>TOOLCALL_OK\n1000\n/tmp/th4</code>，exitCode=0。</li>
+<li><code>readBinaryFile</code>（参数 <code>filePath</code>）走 binary(field2 裸字节)/mime_type(field5)/binary_size(field6)，mime 恒 <code>application/octet-stream</code> 零嗅探；gRPC 上限 4 MiB。</li>
+</ul>
+</section>
+
+<section id="s6">
+<h2><span class="n">06</span>四端口协议面（agent-tool-host）</h2>
+<table>
+<tr><th>端口</th><th>协议</th><th>备注</th></tr>
+<tr><td>9000</td><td>gRPC <code>command.CommandService</code></td><td>主命令面；无 reflection</td></tr>
+<tr><td>9001</td><td>HTTP/1 JSON configure</td><td><b>非 gRPC</b>；body schema 统一吞错查不到；端口冲突用 <code>SPK_CONFIGURE_PORT=19001</code></td></tr>
+<tr><td>9003</td><td>MCP JSON-RPC</td><td>extensionId 注入位置查不到（8 头名/4 协议版本/5 params 变体全 -32602）</td></tr>
+<tr><td>19400</td><td>volo Thrift TTHeader</td><td><b>非 h2</b>；合法方法名 strings 只有技能资源噪声</td></tr>
+<tr><td>preview</td><td>—</td><td>env 真名 <code>PREVIEW_PROXY_PORT</code>/<code>PREVIEW_PROXY_PUBLIC_PORT</code>；日志 AalG 压缩无解码器</td></tr>
+</table>
+<div class="callout warn"><b>「试遍都失败」分两种：</b>9003 的 8 头名/4 协议版本/5 params 变体错误都落在 params 解析阶段（有区分度）；9001 的 10 种 body 全回同一句 <code>invalid configuration request</code>（统一吞错）。前者还有注入位置可找，后者彻底黑盒。HTTP 状态码变绿 ≠ 参数被接受（<code>x-extension</code> 头拿到 200 但只是 unknown method）。</div>
+</section>
+
+<section id="s7">
+<h2><span class="n">07</span>sandbox 执行（ecs-hz 端到端真跑通）</h2>
+<div class="flow">
+  <div class="box">本机 apparmor<br>uid map 拒绝</div><span class="arw">→</span>
+  <div class="box">迁移 ecs-hz<br>root / 无 apparmor</div><span class="arw">→</span>
+  <div class="box">TRAE_SANDBOX_CLI_PATH<br>=trae-sandbox（非 bwrap）</div><span class="arw">→</span>
+  <div class="box">shell 真执行<br>ns / completed</div>
+</div>
+<ul>
+<li>证据：shell <code>echo SANDBOX_OK; id -u; hostname</code> → <code>SANDBOX_OK\n0\n&lt;iZbp…&gt;</code>、exitCode=0、<code>sandboxImplType=ns</code>、<code>sandbox_impl.json={"impl":"ns"}</code>。</li>
+<li>权限边界：<b>文件真隔离</b>（<code>readOnlyPaths:["/tmp"]</code> → <code>Read-only file system</code> 真拦）/ <b>网络假隔离</b>（<code>networkDefault:"deny"</code> → curl HTTP=200，因 bwrap <code>--share-net</code>）。</li>
+</ul>
+<div class="callout bad"><b>最贵的根因纠错：</b><code>execvp exec: No such file</code> 曾判为「缺 exec helper」，strace 抓到实际 argv 是 <code>bwrap exec --storage-path --config-name --shell-path --sandbox-impl --command-line</code>——这五参数子命令属于 <b>trae-sandbox</b>，不是裸 bwrap。真相是 <b>CLI 指错对象</b>，不是缺件。同理旧记 bwrap 0.9.0/glibc 2.38 不兼容也是错的（实为 0.11.0/2.28）。</div>
+</section>
+
+<section id="s8">
+<h2><span class="n">08</span>双表与宿主替身</h2>
+<ul>
+<li><code>BP_IPC_CLIENT;1.0</code>/<code>BP_IPC_SERVER;1.0</code> 经 <code>get_browser_iface</code> 注入；<b>SERVER 表 = CLIENT 表 [1..31] 左移一位</b>（<code>SERVER[k]==CLIENT[k+1]</code>），<code>SERVER[31]=1</code>。</li>
+<li>回调查询 3 接口名：<code>BB_IPC_SERVER;1.0</code>/<code>BB_IPC_CLIENT;1.0</code>/<code>BB_AHANET_SERVER;1.0</code>——注意 <code>BB_</code> vs <code>BP_</code>、<code>AHANET_SERVER</code> vs <code>AHANET_CLIENT</code> 不同名。</li>
+<li><code>BP_Initialize</code> 把回调经 GOT 传入；回调 b 参数是 <code>i64 MIN</code> sentinel（长度在 c/d，别解引用）。</li>
+<li>宿主替身 <code>probe_full.c</code>：Execute → FWD_IN/TRIG → grpcio 转发 toolhost:9000 → 真 CommandResponse 回 FWD_OUT → 完整启动链全绿（Catalog 7+16 skills、67 modules/31 tools、GoalLoop enabled）。</li>
+</ul>
+</section>
+
+<section id="s9">
+<h2><span class="n">09</span>四档总账</h2>
+<div class="grid">
+  <div class="card"><div class="k" style="color:var(--ok)">16</div><div class="l">已闭合：字段结构、双表、命令全链、四端口协议面、宿主替身、sandbox 真执行、文件权限真隔离…</div></div>
+  <div class="card"><div class="k" style="color:var(--warn)">6</div><div class="l">缺底物：用户 turn 注入、agent loop 主动调用、9003 extensionId、19400 volo 方法名、AalG 明文、无 FDE 区起点</div></div>
+  <div class="card"><div class="k" style="color:var(--warn)">3</div><div class="l">环境边界：真 Electron 登录态（死边界）、sandbox（已迁移解除）、GUI 会话</div></div>
+  <div class="card"><div class="k" style="color:var(--bad)">1</div><div class="l">缺凭据：JWT RS256 签发公钥</div></div>
+</div>
+<div class="callout ok"><b>结案判据：</b>主线无「还没查但能查」项。翻盘只在新底物出现时有意义，继续找新实验只会是换关键词重跑同一口井。</div>
+</section>
+
+<section id="s10">
+<h2><span class="n">10</span>复现命令索引</h2>
+<table>
+<tr><th>用途</th><th>入口</th></tr>
+<tr><td>21 键 BootConfig</td><td><code>evidence/2026-11-18-probe-archive/hst/boot_ok.json</code> + <code>probe_run.sh</code></td></tr>
+<tr><td>HPACK path 解码</td><td><code>probe_grpc{4,5}.c</code> 内嵌 Huffman 表</td></tr>
+<tr><td>wire-type 字段定位</td><td><code>probe_grpc11.c</code>（g_fld/g_pmode）</td></tr>
+<tr><td>sandbox 真执行</td><td>证据包 <code>ecs_hz/all_scripts_concat.txt</code></td></tr>
+<tr><td>权限边界</td><td>同上 <code>sb_perm2.py</code></td></tr>
+<tr><td>宿主替身</td><td><code>work/harness-ffi/probe_full.c</code> + <code>hst/fwd.py</code></td></tr>
+</table>
+<details><summary>展开：JWT 验签（内存解析，不落 .pem）</summary><div class="body">
+<pre><code>/tmp/elfenv/bin/python /tmp/verify_jwt2.py       # 需 PRIV 环境变量；报 InvalidSignature
+PRIV='&lt;附件私钥&gt;' /tmp/elfenv/bin/python /tmp/selfcheck_jwt.py
+# SELF_SIGN_VALID=True / SIG_MATCHES_TOKEN=False → 密钥不匹配</code></pre>
+</div></details>
+<details><summary>展开：freebuf-src/err1 孤儿文件状态</summary><div class="body">已按用户明确指令 discard（<code>rm</code>），不再存在。</div></details>
+</section>
+
+<section id="s11">
+<h2><span class="n">11</span>核心方法论（可复用）</h2>
+<ol>
+<li><b>wire-type 错法</b>：给 protobuf 字段喂错误 wire type，让报错吐出字段名。</li>
+<li><b>serde FIELDS 定位</b>：<code>.data.rel.ro</code> 按 16B 步长找 <code>[ptr,len]</code>，rodata 按 len 切片（无 NUL）。</li>
+<li><b>strace 判 ENOENT</b>：看谁用 argv 调了谁，区分「缺件」与「指错对象」。</li>
+<li><b>双表槽位</b>：dump interface 表逐槽判 section，发现表间左移关系。</li>
+<li><b>A/B 底物校验</b>：报差异前先验两组共用输入的大小/哈希，防坏底物伪迹。</li>
+<li><b>三组区分</b>：缺件 vs 指错对象 / 配置 accept vs 生效 / 读端 vs 写端——本项目反复踩坑的元教训。</li>
+</ol>
+<div class="callout warn"><b>假阳守卫（本项目攒下 27 类）：</b>return 0 ≠ 成功、状态码绿 ≠ 参数接受、静默 ≠ 通过、缺失败串 ≠ 成功、工具链自洽 ≠ 密钥归属、可监听 ≠ 协议可用……共同失效都是「取错底物」。判据：每句「成功」都要找一个<b>只在成功路径上出现</b>的串。</div>
+</section>
+
+<section id="s12">
+<h2><span class="n">12</span>翻盘条件（需外部输入）</h2>
+<table>
+<tr><th>条件</th><th>要什么</th><th>给了能做什么</th></tr>
+<tr><td><span class="tag no">B1 缺底物</span></td><td>可从外部投递 turn 的入口（真 Electron CLI/IPC 或 <code>create_agent_task</code> 调用方式）</td><td>接假 LLM SSE 跑通 agent loop</td></tr>
+<tr><td><span class="tag no">B3 缺凭据</span></td><td>trae 签发 RSA 公钥（JWKS URL 或 pem）+ 新 token</td><td><code>jwt.decode</code> 验签</td></tr>
+<tr><td><span class="tag bound">B2 环境边界</span></td><td>已完成登录的 GUI 会话（真人登录后保持 trae-cn 运行）</td><td>挂 gdb 验证 FFI 填表链</td></tr>
+</table>
+<div class="callout bad"><b>共同判据：</b>harness 日志出现 <code>tool_call_started</code>/<code>tool_call_finished</code>，且工具调用由 agent loop（而非注入脚本）发起。三条件均未达到——主线最后一公里缺的是外部底物。</div>
+</section>
+
+<div class="foot">
+报告生成：2026-11-19 · 数据来自 30 轮实测落盘证据（surface §1–§43 / OWNER §1–§44 / 研究卡 §5.8.1–§5.8.30）· 所有结论可用「复现索引」命令重算 · 零远端推送。
+</div>
+</main>
+</div>
+</body>
+</html>

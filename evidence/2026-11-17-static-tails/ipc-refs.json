@@ -1,0 +1,96 @@
+{
+ "elf": "<TRAE_APP>/ai-agent/libai_agent.so",
+ "strings": {
+  "0x2b147f6": "BB_IPC_",
+  "0x2b15123": "BB_IPC_",
+  "0x2b15142": "BB_IPC_",
+  "0x2b15183": "BB_IPC_",
+  "0xa9193b": "BP_IPC_",
+  "0xadfbb4": "BP_IPC_",
+  "0xb3a545": "BP_IPC_",
+  "0xb47455": "BP_IPC_",
+  "0xbbb311": "BP_IPC_",
+  "0xbc84aa": "BP_IPC_",
+  "0x2b14a49": "BP_IPC_",
+  "0x2b14a5a": "BP_IPC_",
+  "0x2b14a75": "BP_IPC_",
+  "0x2b14a90": "BP_IPC_",
+  "0x2b14aa1": "BP_IPC_",
+  "0x2b14abc": "BP_IPC_",
+  "0x2b14b3f": "BP_IPC_",
+  "0x2b14b61": "BP_IPC_",
+  "0x2b14e36": "BP_IPC_"
+ },
+ "refs": [
+  {
+   "ref_addr": "0xc4f3402",
+   "target": "0x2b147f6",
+   "prefix": "BB_IPC_",
+   "bytes": "488d3ded1362f6",
+   "op": "lea"
+  },
+  {
+   "ref_addr": "0xc4f4325",
+   "target": "0x2b14a49",
+   "prefix": "BP_IPC_",
+   "bytes": "488d151d0762f6",
+   "op": "lea"
+  },
+  {
+   "ref_addr": "0xc4f433e",
+   "target": "0x2b14a5a",
+   "prefix": "BP_IPC_",
+   "bytes": "488d15150762f6",
+   "op": "lea"
+  },
+  {
+   "ref_addr": "0xc4f4357",
+   "target": "0x2b14a75",
+   "prefix": "BP_IPC_",
+   "bytes": "488d15170762f6",
+   "op": "lea"
+  },
+  {
+   "ref_addr": "0xc4f4418",
+   "target": "0x2b14a90",
+   "prefix": "BP_IPC_",
+   "bytes": "488d15710662f6",
+   "op": "lea"
+  },
+  {
+   "ref_addr": "0xc4f4431",
+   "target": "0x2b14aa1",
+   "prefix": "BP_IPC_",
+   "bytes": "488d15690662f6",
+   "op": "lea"
+  },
+  {
+   "ref_addr": "0xc4f444a",
+   "target": "0x2b14abc",
+   "prefix": "BP_IPC_",
+   "bytes": "488d156b0662f6",
+   "op": "lea"
+  },
+  {
+   "ref_addr": "0xc4f5e3b",
+   "target": "0x2b14e36",
+   "prefix": "BP_IPC_",
+   "bytes": "488d05f4ef61f6",
+   "op": "lea"
+  },
+  {
+   "ref_addr": "0xc4fab98",
+   "target": "0x2b147f6",
+   "prefix": "BB_IPC_",
+   "bytes": "488d3d579c61f6",
+   "op": "lea"
+  },
+  {
+   "ref_addr": "0xc4fd712",
+   "target": "0x2b15123",
+   "prefix": "BB_IPC_",
+   "bytes": "488d3d0a7a61f6",
+   "op": "lea"
+  }
+ ]
+}

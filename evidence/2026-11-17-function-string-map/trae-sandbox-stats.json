@@ -1,0 +1,55 @@
+{
+  "binary": "<TRAE_ROOT>/resources/app/modules/sandbox/trae-sandbox",
+  "size": 24463640,
+  "text": [
+    "0xa7b40",
+    "0x1c373f"
+  ],
+  "fde": 6454,
+  "symfunc": 6460,
+  "refs": 2267,
+  "functions": 868,
+  "unique_strings": 1243,
+  "top10": [
+    [
+      "0x1abd81",
+      63
+    ],
+    [
+      "0x1adfab",
+      35
+    ],
+    [
+      "0x1b1aea",
+      35
+    ],
+    [
+      "0x1b4f69",
+      35
+    ],
+    [
+      "0x133662",
+      26
+    ],
+    [
+      "0x125501",
+      23
+    ],
+    [
+      "0xb8c6a",
+      22
+    ],
+    [
+      "0x1a7a89",
+      20
+    ],
+    [
+      "0xef51e",
+      19
+    ],
+    [
+      "0x10deeb",
+      19
+    ]
+  ]
+}
